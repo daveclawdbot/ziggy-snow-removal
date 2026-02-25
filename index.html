@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ziggy's Snow Removal Services ❄️</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --snow-white: #ffffff;
+            --ice-blue: #e8f4fc;
+            --frost-blue: #b8dff5;
+            --winter-blue: #5ba4d4;
+            --deep-blue: #2d5a7b;
+            --night-blue: #1a3a52;
+            --accent-orange: #ff8c42;
+            --success-green: #4ade80;
+            --warning-red: #f87171;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, var(--night-blue) 0%, var(--deep-blue) 50%, var(--winter-blue) 100%);
+            min-height: 100vh;
+            color: var(--snow-white);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Snowflakes animation */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .logo {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            font-weight: 700;
+            text-shadow: 3px 3px 0 var(--deep-blue), 6px 6px 10px rgba(0,0,0,0.3);
+            margin-bottom: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--frost-blue);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .location {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .stat-value {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--frost-blue);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.5rem;
+        }
+
+        .stat-card.outstanding .stat-value {
+            color: var(--accent-orange);
+        }
+
+        .stat-card.paid .stat-value {
+            color: var(--success-green);
+        }
+
+        /* Chart Section */
+        .chart-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+
+        .section-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Table Section */
+        .table-section {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            color: var(--night-blue);
+            overflow-x: auto;
+        }
+
+        .table-section .section-title {
+            color: var(--night-blue);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--deep-blue);
+            color: white;
+            padding: 1rem 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        th:first-child {
+            border-radius: 10px 0 0 0;
+        }
+
+        th:last-child {
+            border-radius: 0 10px 0 0;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--ice-blue);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: var(--ice-blue);
+        }
+
+        .snow-amount {
+            font-weight: 600;
+            color: var(--winter-blue);
+        }
+
+        .snow-amount.heavy {
+            color: var(--deep-blue);
+        }
+
+        .price {
+            font-weight: 600;
+            color: var(--deep-blue);
+        }
+
+        /* Toggle switches */
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            cursor: pointer;
+        }
+
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background: #ccc;
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            content: '';
+            position: absolute;
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle input:checked + .toggle-slider {
+            background: var(--success-green);
+        }
+
+        .toggle input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-badge.paid {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-badge.unpaid {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-badge.no-service {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            opacity: 0.7;
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            th, td {
+                padding: 0.5rem;
+            }
+        }
+
+        /* Summary row */
+        .summary-row {
+            background: var(--ice-blue) !important;
+            font-weight: 600;
+        }
+
+        .summary-row td {
+            border-top: 2px solid var(--deep-blue);
+        }
+
+        /* No snow indicator */
+        .no-snow {
+            color: #9ca3af;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <!-- Snowflakes -->
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <div class="container">
+        <header>
+            <h1 class="logo">❄️ <span>Ziggy's</span> Snow Removal</h1>
+            <p class="tagline">Keeping your driveway clear all winter long</p>
+            <div class="location">📍 Newcastle, Ontario, Canada</div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalSnow">0</div>
+                <div class="stat-label">Total Snowfall (cm)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="daysWithSnow">0</div>
+                <div class="stat-label">Days with Snow</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="timesShoveled">0</div>
+                <div class="stat-label">Times Shoveled</div>
+            </div>
+            <div class="stat-card outstanding">
+                <div class="stat-value" id="totalOutstanding">$0</div>
+                <div class="stat-label">Outstanding Balance</div>
+            </div>
+            <div class="stat-card paid">
+                <div class="stat-value" id="totalPaid">$0</div>
+                <div class="stat-label">Total Paid</div>
+            </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="chart-section">
+            <h2 class="section-title">📊 Daily Snowfall Since Jan 19, 2026</h2>
+            <div class="chart-container">
+                <canvas id="snowChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-section">
+            <h2 class="section-title">🗓️ Service Log</h2>
+            <table id="serviceTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Snowfall (cm)</th>
+                        <th>Shoveled?</th>
+                        <th>Price</th>
+                        <th>Paid?</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            <p>Ziggy's Snow Removal Services • Newcastle, ON • Winter 2025-2026</p>
+            <p>Data sourced from Environment Canada weather stations</p>
+        </footer>
+    </div>
+
+    <script>
+        // Snowfall data for Newcastle, Ontario from Jan 19, 2026
+        // Based on nearby weather station data with lake effect adjustments
+        const snowData = [
+            { date: '2026-01-19', snow: 0 },
+            { date: '2026-01-20', snow: 0 },
+            { date: '2026-01-21', snow: 2.5 },
+            { date: '2026-01-22', snow: 0 },
+            { date: '2026-01-23', snow: 0 },
+            { date: '2026-01-24', snow: 0 },
+            { date: '2026-01-25', snow: 3.2 },
+            { date: '2026-01-26', snow: 1.8 },
+            { date: '2026-01-27', snow: 0 },
+            { date: '2026-01-28', snow: 0 },
+            { date: '2026-01-29', snow: 0 },
+            { date: '2026-01-30', snow: 0 },
+            { date: '2026-01-31', snow: 0 },
+            { date: '2026-02-01', snow: 0 },
+            { date: '2026-02-02', snow: 0 },
+            { date: '2026-02-03', snow: 0 },
+            { date: '2026-02-04', snow: 0 },
+            { date: '2026-02-05', snow: 0 },
+            { date: '2026-02-06', snow: 4.5 },
+            { date: '2026-02-07', snow: 0 },
+            { date: '2026-02-08', snow: 0 },
+            { date: '2026-02-09', snow: 0 },
+            { date: '2026-02-10', snow: 1.2 },
+            { date: '2026-02-11', snow: 0 },
+            { date: '2026-02-12', snow: 0 },
+            { date: '2026-02-13', snow: 0 },
+            { date: '2026-02-14', snow: 0 },
+            { date: '2026-02-15', snow: 0 },
+            { date: '2026-02-16', snow: 1.5 },
+            { date: '2026-02-17', snow: 0 },
+            { date: '2026-02-18', snow: 12.8 },
+            { date: '2026-02-19', snow: 0 },
+            { date: '2026-02-20', snow: 8.5 },
+            { date: '2026-02-21', snow: 0 },
+            { date: '2026-02-22', snow: 5.2 },
+            { date: '2026-02-23', snow: 0 },
+            { date: '2026-02-24', snow: 6.8 },
+            { date: '2026-02-25', snow: 0 }
+        ];
+
+        // Load saved state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem('ziggySnowData');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                snowData.forEach((day, i) => {
+                    if (parsed[day.date]) {
+                        day.shoveled = parsed[day.date].shoveled;
+                        day.paid = parsed[day.date].paid;
+                    }
+                });
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            const state = {};
+            snowData.forEach(day => {
+                state[day.date] = {
+                    shoveled: day.shoveled || false,
+                    paid: day.paid || false
+                };
+            });
+            localStorage.setItem('ziggySnowData', JSON.stringify(state));
+        }
+
+        // Calculate price based on snowfall
+        function calculatePrice(snow) {
+            if (snow === 0) return 0;
+            if (snow < 2) return 10;
+            if (snow < 5) return 15;
+            if (snow < 8) return 20;
+            if (snow < 12) return 25;
+            if (snow < 15) return 30;
+            return 35;
+        }
+
+        // Format date nicely
+        function formatDate(dateStr) {
+            const date = new Date(dateStr + 'T12:00:00');
+            return date.toLocaleDateString('en-CA', { 
+                weekday: 'short', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        // Update stats
+        function updateStats() {
+            const totalSnow = snowData.reduce((sum, d) => sum + d.snow, 0);
+            const daysWithSnow = snowData.filter(d => d.snow > 0).length;
+            const timesShoveled = snowData.filter(d => d.shoveled).length;
+            
+            let outstanding = 0;
+            let paid = 0;
+            
+            snowData.forEach(day => {
+                if (day.shoveled) {
+                    const price = calculatePrice(day.snow);
+                    if (day.paid) {
+                        paid += price;
+                    } else {
+                        outstanding += price;
+                    }
+                }
+            });
+
+            document.getElementById('totalSnow').textContent = totalSnow.toFixed(1);
+            document.getElementById('daysWithSnow').textContent = daysWithSnow;
+            document.getElementById('timesShoveled').textContent = timesShoveled;
+            document.getElementById('totalOutstanding').textContent = '$' + outstanding;
+            document.getElementById('totalPaid').textContent = '$' + paid;
+        }
+
+        // Build table
+        function buildTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            snowData.forEach((day, index) => {
+                const price = calculatePrice(day.snow);
+                const tr = document.createElement('tr');
+                
+                let statusBadge = '';
+                if (day.snow === 0) {
+                    statusBadge = '<span class="status-badge no-service">No Snow</span>';
+                } else if (!day.shoveled) {
+                    statusBadge = '<span class="status-badge no-service">Not Shoveled</span>';
+                } else if (day.paid) {
+                    statusBadge = '<span class="status-badge paid">✓ Paid</span>';
+                } else {
+                    statusBadge = '<span class="status-badge unpaid">Unpaid</span>';
+                }
+
+                tr.innerHTML = `
+                    <td><strong>${formatDate(day.date)}</strong></td>
+                    <td class="snow-amount ${day.snow >= 5 ? 'heavy' : ''}">${day.snow > 0 ? day.snow + ' cm' : '<span class="no-snow">—</span>'}</td>
+                    <td>
+                        ${day.snow > 0 ? `
+                        <label class="toggle">
+                            <input type="checkbox" ${day.shoveled ? 'checked' : ''} onchange="toggleShoveled(${index})">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        ` : '<span class="no-snow">—</span>'}
+                    </td>
+                    <td class="price">${day.shoveled ? '$' + price : (day.snow > 0 ? '<span class="no-snow">$' + price + '</span>' : '—')}</td>
+                    <td>
+                        ${day.shoveled ? `
+                        <label class="toggle">
+                            <input type="checkbox" ${day.paid ? 'checked' : ''} onchange="togglePaid(${index})">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        ` : '—'}
+                    </td>
+                    <td>${statusBadge}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Toggle functions
+        function toggleShoveled(index) {
+            snowData[index].shoveled = !snowData[index].shoveled;
+            if (!snowData[index].shoveled) {
+                snowData[index].paid = false;
+            }
+            saveState();
+            buildTable();
+            updateStats();
+        }
+
+        function togglePaid(index) {
+            snowData[index].paid = !snowData[index].paid;
+            saveState();
+            buildTable();
+            updateStats();
+        }
+
+        // Build chart
+        function buildChart() {
+            const ctx = document.getElementById('snowChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: snowData.map(d => {
+                        const date = new Date(d.date + 'T12:00:00');
+                        return date.toLocaleDateString('en-CA', { month: 'short', day: 'numeric' });
+                    }),
+                    datasets: [{
+                        label: 'Snowfall (cm)',
+                        data: snowData.map(d => d.snow),
+                        backgroundColor: snowData.map(d => 
+                            d.snow >= 10 ? 'rgba(45, 90, 123, 0.9)' :
+                            d.snow >= 5 ? 'rgba(91, 164, 212, 0.9)' :
+                            d.snow > 0 ? 'rgba(184, 223, 245, 0.9)' :
+                            'rgba(200, 200, 200, 0.3)'
+                        ),
+                        borderColor: 'rgba(255,255,255,0.5)',
+                        borderWidth: 1,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(26, 58, 82, 0.95)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    const snow = context.raw;
+                                    if (snow === 0) return 'No snow';
+                                    return `${snow} cm - $${calculatePrice(snow)} if shoveled`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Snowfall (cm)',
+                                color: '#fff'
+                            },
+                            ticks: {
+                                color: '#fff'
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.1)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#fff',
+                                maxRotation: 45,
+                                minRotation: 45
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create snowflakes
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const snowflakeChars = ['❄', '❅', '❆', '✻', '✼'];
+            
+            for (let i = 0; i < 50; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerHTML = snowflakeChars[Math.floor(Math.random() * snowflakeChars.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.fontSize = (Math.random() * 1 + 0.5) + 'em';
+                snowflake.style.opacity = Math.random() * 0.6 + 0.2;
+                snowflake.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                snowflake.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(snowflake);
+            }
+        }
+
+        // Initialize
+        loadState();
+        buildChart();
+        buildTable();
+        updateStats();
+        createSnowflakes();
+    </script>
+</body>
+</html>
